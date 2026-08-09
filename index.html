@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>30-Day Study — Overcoming Lust</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#E7DFC6;
+    --paper-raised:#F1EAD3;
+    --paper-line: rgba(38,34,24,0.09);
+    --ink:#262218;
+    --ink-soft:#5c5643;
+    --ink-faint:#8a8267;
+    --accent:#3B4A6B;
+    --accent-deep:#26314A;
+    --seal:#7A3030;
+    --sage:#5C6B4F;
+    --locked:#a79b7d;
+    --locked-bg:#dcd2b0;
+    --radius:3px;
+    --shadow: 0 1px 0 rgba(38,34,24,0.06), 0 8px 24px -12px rgba(38,34,24,0.25);
+  }
+
+  *{box-sizing:border-box;}
+
+  html,body{
+    margin:0; padding:0; min-height:100%;
+    background:
+      radial-gradient(ellipse at 20% 0%, rgba(255,255,255,0.35), transparent 60%),
+      var(--paper);
+    color:var(--ink);
+    font-family:"Source Serif 4", Georgia, serif;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  #app{
+    max-width:640px;
+    margin:0 auto;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    padding-bottom:48px;
+  }
+
+  /* ---------- Header ---------- */
+  .topbar{
+    display:flex; align-items:flex-end; justify-content:space-between;
+    padding:28px 20px 14px;
+    border-bottom:1px solid var(--paper-line);
+  }
+  .brand-mono{
+    display:block; font-family:"JetBrains Mono",monospace; font-size:11px;
+    letter-spacing:0.18em; color:var(--ink-faint); font-weight:600;
+    margin-bottom:4px;
+  }
+  .brand-title{
+    margin:0; font-family:"Newsreader",serif; font-weight:600;
+    font-size:26px; letter-spacing:-0.01em; line-height:1.1;
+  }
+  .icon-btn{
+    background:none; border:1px solid var(--paper-line); color:var(--ink-soft);
+    width:36px; height:36px; border-radius:50%; font-size:18px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    font-family:"JetBrains Mono",monospace;
+    transition:border-color .15s ease, color .15s ease;
+  }
+  .icon-btn:hover{ border-color:var(--accent); color:var(--accent); }
+  .icon-btn:focus-visible, button:focus-visible, textarea:focus-visible, .day-tab:focus-visible{
+    outline:2px solid var(--accent); outline-offset:2px;
+  }
+
+  /* ---------- Day rail (book-spine tabs) ---------- */
+  .day-rail{
+    display:flex; gap:6px; overflow-x:auto; padding:14px 20px 10px;
+    scrollbar-width:thin;
+  }
+  .day-rail::-webkit-scrollbar{ height:5px; }
+  .day-rail::-webkit-scrollbar-thumb{ background:var(--locked); border-radius:4px; }
+
+  .day-tab{
+    position:relative; flex:0 0 auto;
+    width:34px; height:44px;
+    background:var(--paper-raised);
+    border:1px solid var(--paper-line);
+    border-radius:2px;
+    display:flex; align-items:center; justify-content:center;
+    font-family:"JetBrains Mono",monospace; font-size:12px; font-weight:600;
+    color:var(--locked); cursor:default;
+    transition:transform .12s ease;
+  }
+  .day-tab.reachable{ color:var(--ink-soft); cursor:pointer; }
+  .day-tab.reachable:hover{ transform:translateY(-2px); }
+  .day-tab.completed{ color:var(--sage); background:#e9ecdf; border-color:rgba(92,107,79,0.35); }
+  .day-tab.completed::after{
+    content:"✓"; position:absolute; top:-6px; right:-4px;
+    width:14px; height:14px; border-radius:50%;
+    background:var(--seal); color:#f3ece0; font-size:9px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .day-tab.current{
+    color:var(--paper-raised); background:var(--accent); border-color:var(--accent-deep);
+  }
+  .day-tab.current::before{
+    content:""; position:absolute; bottom:-9px; left:50%; transform:translateX(-50%);
+    border-left:6px solid transparent; border-right:6px solid transparent;
+    border-top:7px solid var(--seal);
+  }
+  .day-tab.locked{ opacity:0.55; }
+  .lock-mark{ font-size:9px; margin-left:1px; }
+
+  /* ---------- Progress line ---------- */
+  .progress-line{ padding:6px 20px 18px; }
+  .mono-label{
+    font-family:"JetBrains Mono",monospace; font-size:11px; letter-spacing:0.1em;
+    color:var(--ink-soft); text-transform:uppercase; font-weight:600;
+  }
+  .progress-track{
+    margin-top:8px; height:3px; background:var(--paper-line); border-radius:2px; overflow:hidden;
+  }
+  .progress-fill{
+    height:100%; background:linear-gradient(90deg, var(--sage), var(--accent));
+    width:0%; transition:width .4s ease;
+  }
+
+  .sync-banner{
+    margin:0 20px 14px; padding:10px 12px;
+    background:#EAD9C9; border:1px solid rgba(122,48,48,0.25); border-radius:3px;
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    font-family:"JetBrains Mono",monospace; font-size:11px; line-height:1.5; color:var(--seal);
+  }
+  .sync-banner.hidden{ display:none; }
+  .sync-banner button{
+    flex:0 0 auto; background:none; border:1px solid var(--seal); color:var(--seal);
+    font-family:"JetBrains Mono",monospace; font-size:10.5px; font-weight:700; letter-spacing:0.06em;
+    text-transform:uppercase; padding:5px 9px; border-radius:2px; cursor:pointer;
+  }
+
+  /* ---------- Main content ---------- */
+  .content{ flex:1; padding:6px 20px 20px; }
+
+  .card{
+    background:var(--paper-raised);
+    border:1px solid var(--paper-line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:26px 22px 28px;
+    animation:rise .35s ease;
+  }
+  @media (prefers-reduced-motion: reduce){ .card{ animation:none; } }
+  @keyframes rise{ from{ opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+  .eyebrow{
+    font-family:"JetBrains Mono",monospace; font-size:11px; letter-spacing:0.14em;
+    color:var(--ink-faint); text-transform:uppercase; font-weight:600; margin-bottom:10px;
+  }
+  .day-title{
+    font-family:"Newsreader",serif; font-weight:600; font-size:24px; line-height:1.2;
+    margin:0 0 16px;
+  }
+  .focus-quote{
+    font-family:"Newsreader",serif; font-style:italic; font-size:17px; color:var(--ink-soft);
+    border-left:2px solid var(--accent); padding-left:14px; margin:0 0 22px;
+  }
+
+  .section{ margin-bottom:22px; }
+  .section h2{
+    font-family:"JetBrains Mono",monospace; font-size:11.5px; letter-spacing:0.1em;
+    text-transform:uppercase; font-weight:700; color:var(--accent-deep);
+    margin:0 0 10px; display:flex; align-items:center; gap:8px;
+  }
+  .section h2::after{ content:""; flex:1; height:1px; background:var(--paper-line); }
+
+  .scripture-list{ list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:8px; }
+  .scripture-list li{
+    font-family:"JetBrains Mono",monospace; font-size:12.5px; font-weight:500;
+    background:#DED2AC; color:var(--ink); border:1px solid rgba(38,34,24,0.12);
+    padding:5px 10px; border-radius:2px;
+  }
+
+  .reflect-list{ margin:0; padding-left:20px; }
+  .reflect-list li{ margin-bottom:8px; font-size:16px; line-height:1.5; }
+
+  .prompt-text{ font-size:16px; line-height:1.55; margin:0 0 12px; color:var(--ink); }
+
+  textarea{
+    width:100%; min-height:160px; resize:vertical;
+    font-family:"Source Serif 4", Georgia, serif; font-size:16px; line-height:28px;
+    padding:10px 4px 10px 4px; border:none; border-radius:0;
+    background:
+      repeating-linear-gradient(var(--paper-raised) 0px, var(--paper-raised) 27px, var(--paper-line) 27px, var(--paper-line) 28px);
+    color:var(--ink); outline:none;
+  }
+  textarea::placeholder{ color:var(--ink-faint); font-style:italic; }
+
+  .meta-row{
+    display:flex; justify-content:space-between; align-items:center;
+    margin-top:8px; font-family:"JetBrains Mono",monospace; font-size:11.5px; color:var(--ink-faint);
+  }
+  .meta-row.ready{ color:var(--sage); }
+
+  .action-box{
+    background:#E9DFC1; border:1px dashed rgba(38,34,24,0.25); border-radius:2px;
+    padding:14px 16px; font-size:15.5px; line-height:1.5;
+  }
+  .action-box strong{ display:block; font-family:"JetBrains Mono",monospace; font-size:10.5px;
+    letter-spacing:0.1em; text-transform:uppercase; color:var(--seal); margin-bottom:6px; font-weight:700; }
+
+  .primary-btn{
+    width:100%; margin-top:8px; padding:14px 18px;
+    font-family:"JetBrains Mono",monospace; font-size:12.5px; letter-spacing:0.08em; font-weight:700;
+    text-transform:uppercase; color:#f3ece0; background:var(--locked);
+    border:none; border-radius:2px; cursor:not-allowed; transition:background .2s ease;
+  }
+  .primary-btn.ready{ background:var(--accent); cursor:pointer; }
+  .primary-btn.ready:hover{ background:var(--accent-deep); }
+  .primary-btn.done{ background:var(--sage); cursor:default; }
+
+  .ghost-btn{
+    width:100%; margin-top:10px; padding:11px 16px;
+    font-family:"JetBrains Mono",monospace; font-size:11.5px; letter-spacing:0.06em; font-weight:600;
+    text-transform:uppercase; color:var(--accent-deep); background:transparent;
+    border:1px solid var(--paper-line); border-radius:2px; cursor:pointer;
+  }
+  .ghost-btn:hover{ border-color:var(--accent); }
+
+  .stamp{
+    font-family:"JetBrains Mono",monospace; font-size:11px; letter-spacing:0.06em;
+    color:var(--sage); font-weight:600; margin-bottom:16px;
+    display:flex; align-items:center; gap:6px;
+  }
+  .stamp::before{ content:"✓"; display:inline-flex; align-items:center; justify-content:center;
+    width:16px; height:16px; border-radius:50%; background:var(--sage); color:#f3ece0; font-size:10px; }
+
+  .locked-panel{ text-align:center; padding:50px 16px; color:var(--ink-soft); }
+  .locked-panel .lock-icon{ font-size:26px; display:block; margin-bottom:12px; opacity:0.6; }
+  .locked-panel p{ font-size:15px; margin:0; }
+
+  .finish-panel{ text-align:center; padding:20px 6px; }
+  .finish-panel .day-title{ font-size:26px; }
+
+  /* ---------- Overlays ---------- */
+  .overlay{
+    position:fixed; inset:0; background:rgba(28,25,17,0.55);
+    display:flex; align-items:flex-end; justify-content:center; z-index:50;
+    padding:0;
+  }
+  .overlay.hidden{ display:none; }
+  .sheet{
+    width:100%; max-width:640px; background:var(--paper-raised);
+    border-radius:12px 12px 0 0; padding:26px 22px 30px;
+    box-shadow:0 -8px 30px rgba(0,0,0,0.25);
+    animation:slideup .25s ease;
+    max-height:82vh; overflow-y:auto;
+  }
+  @keyframes slideup{ from{transform:translateY(20px); opacity:0;} to{transform:translateY(0); opacity:1;} }
+  .sheet h3{ font-family:"Newsreader",serif; font-size:21px; margin:0 0 12px; }
+  .sheet p{ font-size:15px; line-height:1.6; color:var(--ink-soft); margin:0 0 10px; }
+  .sheet .final-line{ font-style:italic; color:var(--ink); margin-top:16px; }
+
+  @media (max-width:380px){
+    .day-title{ font-size:21px; }
+    .brand-title{ font-size:22px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <header class="topbar">
+    <div>
+      <span class="brand-mono">30-DAY STUDY</span>
+      <h1 class="brand-title">Overcoming Lust</h1>
+    </div>
+    <button class="icon-btn" id="menuBtn" aria-label="Open menu">⋯</button>
+  </header>
+
+  <nav class="day-rail" id="dayRail" aria-label="Day navigation"></nav>
+
+  <div class="progress-line">
+    <span class="mono-label" id="progressLabel"></span>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+
+  <div class="sync-banner hidden" id="syncBanner">
+    <span>Your browser blocked local saving (private/incognito mode, or storage disabled). Your entries stay here while this tab is open &mdash; use <strong>Backup</strong> in the menu to save a copy you can restore later.</span>
+    <button id="syncRetry">Retry</button>
+  </div>
+
+  <main class="content" id="main"></main>
+</div>
+
+<div class="overlay hidden" id="introOverlay">
+  <div class="sheet">
+    <span class="brand-mono">BEFORE YOU BEGIN</span>
+    <h3>How this works</h3>
+    <p>Each day has a short reading, a few reflection questions, and a journal prompt. You have to write your journal entry — a real one, not a placeholder — before the next day unlocks. There's no way to skip ahead.</p>
+    <p>You can revisit and re-read any day you've already completed, any time.</p>
+    <p class="final-line">Don't rush this. If a day hits hard, stay there longer. This isn't about finishing 30 days — it's about becoming someone who no longer needs lust.</p>
+    <button class="primary-btn ready" id="introStart">Begin Day 1</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="menuOverlay">
+  <div class="sheet">
+    <span class="brand-mono">MENU</span>
+    <h3>Progress &amp; settings</h3>
+    <p id="menuStats"></p>
+    <button class="ghost-btn" id="menuReview">Review the final instruction</button>
+    <button class="ghost-btn" id="menuExport">Back up my progress</button>
+    <button class="ghost-btn" id="menuImport">Restore from a backup</button>
+    <button class="ghost-btn" id="menuReset" style="color:var(--seal); border-color:rgba(122,48,48,0.3);">Reset all progress</button>
+    <button class="ghost-btn" id="menuClose">Close</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="exportOverlay">
+  <div class="sheet">
+    <span class="brand-mono">BACKUP</span>
+    <h3>Copy this and save it somewhere</h3>
+    <p>Paste this into Notes, an email to yourself, or anywhere you can find it again. Use "Restore from a backup" to bring it back in.</p>
+    <textarea id="exportBox" readonly style="min-height:140px; background:var(--paper); font-family:'JetBrains Mono',monospace; font-size:11px; line-height:18px;"></textarea>
+    <button class="primary-btn ready" id="exportCopy">Copy to clipboard</button>
+    <button class="ghost-btn" id="exportClose">Close</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="importOverlay">
+  <div class="sheet">
+    <span class="brand-mono">RESTORE</span>
+    <h3>Paste your backup</h3>
+    <p>This replaces your current progress in this session with whatever is in the backup.</p>
+    <textarea id="importBox" placeholder="Paste your backup text here…" style="min-height:140px; font-family:'JetBrains Mono',monospace; font-size:11px; line-height:18px;"></textarea>
+    <div class="meta-row" id="importError" style="color:var(--seal);"></div>
+    <button class="primary-btn ready" id="importRestore">Restore this backup</button>
+    <button class="ghost-btn" id="importClose">Close</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="confirmOverlay">
+  <div class="sheet">
+    <h3>Reset everything?</h3>
+    <p>This permanently deletes all 30 days of journal entries and starts you back at Day 1. This can't be undone.</p>
+    <button class="ghost-btn" id="confirmYes" style="color:var(--seal); border-color:rgba(122,48,48,0.3);">Yes, reset everything</button>
+    <button class="ghost-btn" id="confirmNo">Cancel</button>
+  </div>
+</div>
+
+<script>
+(function(){
+
+  const WEEKS = {
+    1: "Exposing Lust & Breaking Deception",
+    2: "Training Your Body & Breaking Habits",
+    3: "Identity & Mind Renewal",
+    4: "Purpose & Long-Term Freedom"
+  };
+
+  const DAYS = [
+    {d:1, w:1, title:"Sin Wants Control", focus:"Sin is not passive — it wants to rule you.",
+      scripture:["Romans 6:12–23","Genesis 4:6–7"],
+      reflect:["Where have I allowed sin to have authority?","Do I actually believe I have a choice in temptation?"],
+      prompt:"Write out specific ways lust has ruled your decisions.",
+      action:"Say out loud today: \u201CSin does not rule me.\u201D"},
+    {d:2, w:1, title:"How Temptation Works", focus:"Temptation starts internally, not externally.",
+      scripture:["James 1:13–15","1 John 2:15–17"],
+      reflect:["What desires inside me are being triggered?","When do I feel weakest?"],
+      prompt:"Map your last failure step-by-step.",
+      action:"Identify your top 3 triggers."},
+    {d:3, w:1, title:"The Cost of Lust", focus:"Lust always costs more than it gives.",
+      scripture:["Proverbs 5","Proverbs 7"],
+      reflect:["What has lust already taken from me?","What will it take if I don\u2019t stop?"],
+      prompt:"Write a \u201Cfuture warning\u201D to yourself.",
+      action:"Re-read your warning when tempted."},
+    {d:4, w:1, title:"The Lies You Believe", focus:"Lust survives on lies.",
+      scripture:["John 8:31–36","Jeremiah 17:9"],
+      reflect:["What lie do I believe most? (\u201CI need this,\u201D \u201CJust once\u201D)"],
+      prompt:"Write out the lies you tell yourself, and the truth that answers each one.",
+      action:"Memorize one truth today."},
+    {d:5, w:1, title:"Your Thought Life", focus:"Win the battle in your mind early.",
+      scripture:["2 Corinthians 10:3–5","Philippians 4:8"],
+      reflect:["What kind of thoughts dominate my mind?"],
+      prompt:"Track your thoughts for one hour, then write what you noticed.",
+      action:"Replace every lustful thought immediately."},
+    {d:6, w:1, title:"Fleeing vs Fighting", focus:"You are called to flee, not negotiate.",
+      scripture:["1 Corinthians 6:18–20","2 Timothy 2:22"],
+      reflect:["Do I linger in temptation?"],
+      prompt:"Write your escape plan — the exact steps you\u2019ll take next time.",
+      action:"Practice leaving immediately today."},
+    {d:7, w:1, title:"Repentance & Reset", focus:"Repentance restores clarity.",
+      scripture:["Psalm 51","1 John 1:9"],
+      reflect:["Do I feel shame or conviction? What\u2019s the difference for me?"],
+      prompt:"Write a prayer of repentance.",
+      action:"Start fresh today."},
+    {d:8, w:2, title:"Self-Control is Built", focus:"Self-control is trained, not automatic.",
+      scripture:["Galatians 5:16–25","Titus 2:11–12"],
+      reflect:["Where am I undisciplined?"],
+      prompt:"Where are you undisciplined, and what\u2019s one hard thing you can do today to train it?",
+      action:"Do one hard thing (cold shower, workout)."},
+    {d:9, w:2, title:"Discipline Your Body", focus:"Discipline now equals freedom later.",
+      scripture:["1 Corinthians 9:24–27","Hebrews 12:11"],
+      reflect:["Where do I lack consistency?"],
+      prompt:"Where do you lack consistency? What would change if you trained that area?",
+      action:"Pick one habit to strengthen this week."},
+    {d:10, w:2, title:"Idleness is Dangerous", focus:"Lust thrives in boredom.",
+      scripture:["Proverbs 16:27","Ecclesiastes 10:18"],
+      reflect:["Where does idle time open the door for me?"],
+      prompt:"Write down where idle time is opening the door for you.",
+      action:"Plan your entire day."},
+    {d:11, w:2, title:"Guard Your Eyes", focus:"Your eyes shape your desires.",
+      scripture:["Job 31:1","Matthew 6:22–23"],
+      reflect:["What am I letting my eyes linger on?"],
+      prompt:"What have you been letting your eyes linger on? What\u2019s one boundary you need to set?",
+      action:"Set one concrete boundary for your eyes today."},
+    {d:12, w:2, title:"Dopamine & Desire", focus:"Not everything permissible is beneficial.",
+      scripture:["1 Corinthians 10:23","Romans 13:14"],
+      reflect:["What am I chasing for the feeling, not because it\u2019s good?"],
+      prompt:"What are you chasing for the feeling alone, even though it isn\u2019t good for you?",
+      action:"Cut unnecessary stimulation today."},
+    {d:13, w:2, title:"Physical Strength", focus:"Train your body — it belongs to you now.",
+      scripture:["1 Timothy 4:7–8"],
+      reflect:["How am I stewarding my body?"],
+      prompt:"How are you stewarding your body right now? What needs to change?",
+      action:"Do something physical today — train the body you\u2019re asking to obey you."},
+    {d:14, w:2, title:"Reflection", focus:"A week of change deserves an honest look back.",
+      scripture:["Lamentations 3:40"],
+      reflect:["What has shifted in me this week? What hasn\u2019t?"],
+      prompt:"Examine your ways this week. Write honestly about what\u2019s changed and what hasn\u2019t.",
+      action:"Rest — no new discipline today, just honesty."},
+    {d:15, w:3, title:"You Are Not a Slave", focus:"Your identity has changed.",
+      scripture:["Romans 6:1–11"],
+      reflect:["Do I still see myself as a slave to this, or as free?"],
+      prompt:"Finish this line, and keep going: \u201CI am no longer\u2026\u201D",
+      action:"Speak your new identity out loud today."},
+    {d:16, w:3, title:"Renew Your Mind", focus:"Renewal happens by replacing, not just removing.",
+      scripture:["Romans 12:1–2","Ephesians 4:22–24"],
+      reflect:["What am I renewing my mind with, daily?"],
+      prompt:"What are you feeding your mind daily? What needs to replace it?",
+      action:"Replace one input today (scrolling, shows, music) with something renewing."},
+    {d:17, w:3, title:"Walk in the Spirit", focus:"Walking is a moment-by-moment choice.",
+      scripture:["Galatians 5:16–18"],
+      reflect:["What does walking in the Spirit look like in the next hour, not just today?"],
+      prompt:"What does walking in the Spirit look like for you in the next hour?",
+      action:"Choose one moment today to consciously walk in step."},
+    {d:18, w:3, title:"See People Correctly", focus:"Dignity, not objects.",
+      scripture:["1 Timothy 5:1–2","Genesis 1:27"],
+      reflect:["Do I see the people around me as made in God\u2019s image, or as objects?"],
+      prompt:"Write honestly about how you\u2019ve viewed people versus how Scripture calls you to see them.",
+      action:"Practice honoring someone today in a small, concrete way."},
+    {d:19, w:3, title:"Contentment", focus:"Contentment starves lust.",
+      scripture:["Hebrews 13:5","Philippians 4:11–13"],
+      reflect:["What am I convinced I\u2019m missing?"],
+      prompt:"What are you convinced you\u2019re missing? Write out why contentment feels hard right now.",
+      action:"Name one thing you\u2019re grateful for before bed tonight."},
+    {d:20, w:3, title:"Waiting Well", focus:"Waiting is not wasted time.",
+      scripture:["Psalm 27","Isaiah 40:31"],
+      reflect:["Am I waiting with hope, or waiting with resentment?"],
+      prompt:"How are you waiting right now — with hope, or with resentment? Be honest.",
+      action:"Do one thing today that only makes sense if you believe the wait is worth it."},
+    {d:21, w:3, title:"Reflection", focus:"Three weeks in — take stock.",
+      scripture:["Psalm 139:23–24"],
+      reflect:["What\u2019s different about how I see myself compared to Day 1?"],
+      prompt:"Compare who you are today to who you were on Day 1. Write it plainly.",
+      action:"Rest and be honest — no new discipline today."},
+    {d:22, w:4, title:"Vision", focus:"Without vision, discipline fades.",
+      scripture:["Proverbs 29:18","Habakkuk 2:2–3"],
+      reflect:["What kind of man am I building toward?"],
+      prompt:"Write the vision. Who are you becoming, and what does that man\u2019s daily life look like?",
+      action:"Write down one concrete goal tied to that vision."},
+    {d:23, w:4, title:"Time Stewardship", focus:"Your hours reveal your priorities.",
+      scripture:["Ephesians 5:15–17","Psalm 90:12"],
+      reflect:["Where do my actual hours go versus where I say my priorities are?"],
+      prompt:"Track where your hours actually went yesterday. What does it reveal?",
+      action:"Reclaim one hour today for something that builds you up."},
+    {d:24, w:4, title:"Brotherhood", focus:"You weren\u2019t meant to fight this alone.",
+      scripture:["Ecclesiastes 4:9–12","James 5:16"],
+      reflect:["Who actually knows what I\u2019m working through?"],
+      prompt:"Who knows what you\u2019re actually working through? If no one does, write why.",
+      action:"Reach out to one person today — even just to check in."},
+    {d:25, w:4, title:"Serve Others", focus:"Serving others turns your focus outward.",
+      scripture:["Mark 10:45","Philippians 2:3–4"],
+      reflect:["How much of my day is spent thinking only about myself?"],
+      prompt:"How much of your day is spent thinking only about yourself? What would change if you served someone today?",
+      action:"Do one deliberate act of service today, expecting nothing back."},
+    {d:26, w:4, title:"Don\u2019t Quit", focus:"The gain comes if you don\u2019t give up.",
+      scripture:["Galatians 6:9","Hebrews 10:36"],
+      reflect:["Where am I tempted to quit right now?"],
+      prompt:"Where are you most tempted to quit right now? What would keep you going?",
+      action:"Recommit to one specific practice from this study."},
+    {d:27, w:4, title:"No Condemnation", focus:"Conviction leads forward; condemnation buries you.",
+      scripture:["Romans 8:1–6"],
+      reflect:["Am I carrying condemnation that isn\u2019t mine to carry anymore?"],
+      prompt:"What condemnation are you still carrying that Christ already dealt with? Write it out, then let it go.",
+      action:"Say out loud: \u201CThere is no condemnation for me.\u201D"},
+    {d:28, w:4, title:"Future Man", focus:"The man you\u2019re becoming starts with today\u2019s choices.",
+      scripture:["Proverbs 20:7"],
+      reflect:["What kind of legacy am I building with today\u2019s small choices?"],
+      prompt:"Describe the man you want to be five years from now. What is he doing differently than you today?",
+      action:"Do one thing today that future man would be proud of."},
+    {d:29, w:4, title:"Deep Reflection", focus:"Almost there — look at the whole road.",
+      scripture:["1 Samuel 7:12"],
+      reflect:["What would I tell someone starting Day 1 today?"],
+      prompt:"Look back over all 29 days. What would you tell someone just starting Day 1?",
+      action:"Write a note of encouragement to your future self."},
+    {d:30, w:4, title:"Commitment", focus:"This is a beginning, not a finish line.",
+      scripture:["Joshua 24:15"],
+      reflect:["Who and what will I choose to serve going forward?"],
+      prompt:"Write your commitment to God and yourself.",
+      action:"Choose one person to tell about your commitment."}
+  ];
+
+  const STORAGE_KEY = "lust-study-progress-v1";
+  const MIN_WORDS = 25;
+
+  let state = { unlockedMax:1, entries:{}, drafts:{}, seenIntro:false };
+  let viewingDay = 1;
+
+  function wordCount(s){
+    return (s || "").trim().split(/\s+/).filter(Boolean).length;
+  }
+
+  function pad2(n){ return n < 10 ? "0"+n : ""+n; }
+
+  function formatDate(iso){
+    const dt = new Date(iso);
+    if (isNaN(dt.getTime())) return "";
+    const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    return months[dt.getMonth()] + " " + dt.getDate() + ", " + dt.getFullYear();
+  }
+
+  function setSyncStatus(ok){
+    const banner = document.getElementById("syncBanner");
+    if (!banner) return;
+    banner.className = "sync-banner" + (ok ? " hidden" : "");
+  }
+
+  // Plain browser storage — this page runs on its own domain (GitHub Pages),
+  // not inside Claude's artifact sandbox, so localStorage is reliable here.
+  async function loadState(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw){
+        const parsed = JSON.parse(raw);
+        state = Object.assign(state, parsed);
+      }
+      setSyncStatus(true);
+    }catch(e){
+      // Private browsing mode or storage disabled — defaults stand,
+      // app still works for this session, banner will explain.
+      console.error("Could not load progress", e);
+      setSyncStatus(false);
+    }
+    viewingDay = state.unlockedMax;
+  }
+
+  async function saveState(){
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      setSyncStatus(true);
+    }catch(e){
+      console.error("Could not save progress", e);
+      setSyncStatus(false);
+    }
+  }
+
+  function dayData(n){ return DAYS.find(x => x.d === n); }
+
+  function renderRail(){
+    const rail = document.getElementById("dayRail");
+    rail.innerHTML = "";
+    DAYS.forEach(day => {
+      const tab = document.createElement("button");
+      tab.className = "day-tab";
+      tab.textContent = day.d;
+      const completed = !!state.entries[day.d];
+      const reachable = day.d <= state.unlockedMax;
+      if (completed) tab.className += " completed";
+      else if (reachable) tab.className += " reachable";
+      else tab.className += " locked";
+      if (day.d === viewingDay) tab.className += " current";
+      if (!reachable){
+        const lock = document.createElement("span");
+        lock.className = "lock-mark";
+        lock.textContent = "\u2022";
+      }
+      tab.setAttribute("aria-label", "Day " + day.d + (completed ? " (completed)" : reachable ? "" : " (locked)"));
+      if (reachable){
+        tab.addEventListener("click", () => { viewingDay = day.d; renderAll(); });
+      }
+      rail.appendChild(tab);
+    });
+    // scroll current tab into view
+    const current = rail.querySelector(".current");
+    if (current) current.scrollIntoView({inline:"center", block:"nearest"});
+  }
+
+  function renderProgress(){
+    const completedCount = Object.keys(state.entries).length;
+    document.getElementById("progressLabel").textContent =
+      "Day " + viewingDay + " of 30 \u00B7 " + completedCount + " completed";
+    document.getElementById("progressFill").style.width = ((completedCount/30)*100) + "%";
+  }
+
+  function renderMain(){
+    const main = document.getElementById("main");
+    main.innerHTML = "";
+
+    if (viewingDay > state.unlockedMax){
+      main.appendChild(lockedPanel());
+      return;
+    }
+
+    const day = dayData(viewingDay);
+    const completedEntry = state.entries[viewingDay];
+
+    if (completedEntry){
+      main.appendChild(completedDayCard(day, completedEntry));
+    } else {
+      main.appendChild(activeDayCard(day));
+    }
+  }
+
+  function lockedPanel(){
+    const day = dayData(viewingDay);
+    const wrap = document.createElement("div");
+    wrap.className = "card locked-panel";
+    wrap.innerHTML =
+      '<span class="lock-icon">\uD83D\uDD12</span>' +
+      '<p>Day ' + viewingDay + ' unlocks after you complete Day ' + (viewingDay - 1) + '.</p>';
+    return wrap;
+  }
+
+  function scriptureListEl(list){
+    const ul = document.createElement("ul");
+    ul.className = "scripture-list";
+    list.forEach(ref => {
+      const li = document.createElement("li");
+      li.textContent = ref;
+      ul.appendChild(li);
+    });
+    return ul;
+  }
+
+  function reflectListEl(list){
+    const ul = document.createElement("ul");
+    ul.className = "reflect-list";
+    list.forEach(q => {
+      const li = document.createElement("li");
+      li.textContent = q;
+      ul.appendChild(li);
+    });
+    return ul;
+  }
+
+  function activeDayCard(day){
+    const card = document.createElement("div");
+    card.className = "card";
+
+    card.innerHTML =
+      '<div class="eyebrow">Week ' + day.w + ' \u2014 ' + WEEKS[day.w] + '</div>' +
+      '<h2 class="day-title">Day ' + day.d + ' \u2014 ' + day.title + '</h2>' +
+      '<p class="focus-quote">' + day.focus + '</p>' +
+      '<div class="section"><h2>Today\u2019s Reading</h2></div>' +
+      '<div class="section"><h2>Reflect</h2></div>' +
+      '<div class="section"><h2>Journal</h2><p class="prompt-text"></p></div>' +
+      '<div class="section"><h2>Action Step</h2></div>';
+
+    const sections = card.querySelectorAll(".section");
+    sections[0].appendChild(scriptureListEl(day.scripture));
+    sections[1].appendChild(reflectListEl(day.reflect));
+    sections[2].querySelector(".prompt-text").textContent = day.prompt;
+
+    const textarea = document.createElement("textarea");
+    textarea.placeholder = "Write your entry here\u2026";
+    textarea.value = state.drafts[day.d] || "";
+    sections[2].appendChild(textarea);
+
+    const metaRow = document.createElement("div");
+    metaRow.className = "meta-row";
+    sections[2].appendChild(metaRow);
+
+    const actionBox = document.createElement("div");
+    actionBox.className = "action-box";
+    actionBox.innerHTML = '<strong>Do this today</strong>';
+    actionBox.appendChild(document.createTextNode(day.action));
+    sections[3].appendChild(actionBox);
+
+    const btn = document.createElement("button");
+    btn.className = "primary-btn";
+    updateButtonState(btn, metaRow, textarea.value, day.d);
+    card.appendChild(btn);
+
+    let saveTimer = null;
+    textarea.addEventListener("input", () => {
+      updateButtonState(btn, metaRow, textarea.value, day.d);
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        state.drafts[day.d] = textarea.value;
+        saveState();
+      }, 400);
+    });
+
+    btn.addEventListener("click", () => {
+      if (wordCount(textarea.value) < MIN_WORDS) return;
+      completeDay(day.d, textarea.value);
+    });
+
+    return card;
+  }
+
+  function updateButtonState(btn, metaRow, text, dayNum){
+    const words = wordCount(text);
+    const ready = words >= MIN_WORDS;
+    const isLastDay = dayNum === 30;
+    btn.textContent = ready
+      ? (isLastDay ? "Complete the study" : "Complete day & unlock day " + (dayNum + 1))
+      : (isLastDay ? "Complete the study" : "Unlock day " + (dayNum + 1));
+    btn.className = "primary-btn" + (ready ? " ready" : "");
+    metaRow.className = "meta-row" + (ready ? " ready" : "");
+    metaRow.textContent = ready
+      ? words + " words \u2014 ready to save"
+      : words + " / " + MIN_WORDS + " words needed";
+  }
+
+  function completedDayCard(day, entry){
+    const card = document.createElement("div");
+    card.className = "card";
+
+    card.innerHTML =
+      '<div class="stamp">Completed ' + formatDate(entry.completedAt) + '</div>' +
+      '<div class="eyebrow">Week ' + day.w + ' \u2014 ' + WEEKS[day.w] + '</div>' +
+      '<h2 class="day-title">Day ' + day.d + ' \u2014 ' + day.title + '</h2>' +
+      '<p class="focus-quote">' + day.focus + '</p>' +
+      '<div class="section"><h2>Today\u2019s Reading</h2></div>' +
+      '<div class="section"><h2>Reflect</h2></div>' +
+      '<div class="section"><h2>Your Journal Entry</h2></div>' +
+      '<div class="section"><h2>Action Step</h2></div>';
+
+    const sections = card.querySelectorAll(".section");
+    sections[0].appendChild(scriptureListEl(day.scripture));
+    sections[1].appendChild(reflectListEl(day.reflect));
+
+    const entryBox = document.createElement("div");
+    entryBox.className = "action-box";
+    entryBox.style.background = "var(--paper-raised)";
+    entryBox.style.border = "1px solid var(--paper-line)";
+    entryBox.style.whiteSpace = "pre-wrap";
+    entryBox.style.fontFamily = '"Source Serif 4", Georgia, serif';
+    entryBox.style.fontSize = "15.5px";
+    entryBox.style.lineHeight = "1.6";
+    entryBox.textContent = entry.text;
+    sections[2].appendChild(entryBox);
+
+    const actionBox = document.createElement("div");
+    actionBox.className = "action-box";
+    actionBox.innerHTML = '<strong>That day\u2019s action</strong>';
+    actionBox.appendChild(document.createTextNode(day.action));
+    sections[3].appendChild(actionBox);
+
+    const editBtn = document.createElement("button");
+    editBtn.className = "ghost-btn";
+    editBtn.textContent = "Edit this entry";
+    editBtn.addEventListener("click", () => openEditMode(card, day, entry));
+    card.appendChild(editBtn);
+
+    return card;
+  }
+
+  function openEditMode(card, day, entry){
+    const wrap = document.createElement("div");
+    wrap.className = "section";
+    wrap.innerHTML = '<h2>Edit Entry</h2>';
+    const textarea = document.createElement("textarea");
+    textarea.value = entry.text;
+    wrap.appendChild(textarea);
+    const metaRow = document.createElement("div");
+    metaRow.className = "meta-row";
+    wrap.appendChild(metaRow);
+    card.appendChild(wrap);
+
+    const saveBtn = document.createElement("button");
+    saveBtn.className = "primary-btn";
+    const refresh = () => updateButtonState(saveBtn, metaRow, textarea.value, day.d === 30 ? 999 : day.d);
+    refresh();
+    saveBtn.textContent = "Save changes";
+    saveBtn.className = "primary-btn ready";
+    textarea.addEventListener("input", () => {
+      const ok = wordCount(textarea.value) >= MIN_WORDS;
+      saveBtn.className = "primary-btn" + (ok ? " ready" : "");
+    });
+    saveBtn.addEventListener("click", () => {
+      if (wordCount(textarea.value) < MIN_WORDS) return;
+      state.entries[day.d].text = textarea.value;
+      saveState();
+      renderAll();
+    });
+    card.appendChild(saveBtn);
+  }
+
+  function completeDay(dayNum, text){
+    state.entries[dayNum] = { text: text, completedAt: new Date().toISOString() };
+    delete state.drafts[dayNum];
+    if (state.unlockedMax === dayNum && dayNum < 30){
+      state.unlockedMax = dayNum + 1;
+    }
+    viewingDay = dayNum < 30 ? state.unlockedMax : dayNum;
+    saveState();
+    renderAll();
+    if (dayNum === 30){
+      renderFinishScreen();
+    }
+  }
+
+  function renderFinishScreen(){
+    const main = document.getElementById("main");
+    const panel = document.createElement("div");
+    panel.className = "card finish-panel";
+    panel.innerHTML =
+      '<div class="eyebrow">Day 30 \u2014 Complete</div>' +
+      '<h2 class="day-title">You finished the study.</h2>' +
+      '<p class="focus-quote">This is a beginning, not a finish line.</p>' +
+      '<p class="prompt-text">Your 30 journal entries are saved. You can revisit any day from the rail above whenever you need to.</p>';
+    main.prepend(panel);
+  }
+
+  function renderAll(){
+    renderRail();
+    renderProgress();
+    renderMain();
+  }
+
+  // ---------- Overlays ----------
+  function showOverlay(id){ document.getElementById(id).classList.remove("hidden"); }
+  function hideOverlay(id){ document.getElementById(id).classList.add("hidden"); }
+
+  document.getElementById("introStart").addEventListener("click", async () => {
+    state.seenIntro = true;
+    await saveState();
+    hideOverlay("introOverlay");
+  });
+
+  document.getElementById("menuBtn").addEventListener("click", () => {
+    const completedCount = Object.keys(state.entries).length;
+    document.getElementById("menuStats").textContent =
+      completedCount + " of 30 days completed. Currently on Day " + viewingDay + ".";
+    showOverlay("menuOverlay");
+  });
+  document.getElementById("menuClose").addEventListener("click", () => hideOverlay("menuOverlay"));
+  document.getElementById("menuReview").addEventListener("click", () => {
+    hideOverlay("menuOverlay");
+    showOverlay("introOverlay");
+  });
+  document.getElementById("menuReset").addEventListener("click", () => {
+    hideOverlay("menuOverlay");
+    showOverlay("confirmOverlay");
+  });
+  document.getElementById("confirmNo").addEventListener("click", () => hideOverlay("confirmOverlay"));
+  document.getElementById("syncRetry").addEventListener("click", () => saveState());
+
+  document.getElementById("menuExport").addEventListener("click", () => {
+    hideOverlay("menuOverlay");
+    const blob = JSON.stringify(state);
+    document.getElementById("exportBox").value = blob;
+    showOverlay("exportOverlay");
+  });
+  document.getElementById("exportClose").addEventListener("click", () => hideOverlay("exportOverlay"));
+  document.getElementById("exportCopy").addEventListener("click", async () => {
+    const box = document.getElementById("exportBox");
+    box.select();
+    box.setSelectionRange(0, box.value.length);
+    const btn = document.getElementById("exportCopy");
+    try{
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        await navigator.clipboard.writeText(box.value);
+      } else {
+        document.execCommand("copy");
+      }
+      btn.textContent = "Copied";
+      setTimeout(() => { btn.textContent = "Copy to clipboard"; }, 1500);
+    }catch(e){
+      btn.textContent = "Select all \u2192 copy manually";
+    }
+  });
+
+  document.getElementById("menuImport").addEventListener("click", () => {
+    hideOverlay("menuOverlay");
+    document.getElementById("importBox").value = "";
+    document.getElementById("importError").textContent = "";
+    showOverlay("importOverlay");
+  });
+  document.getElementById("importClose").addEventListener("click", () => hideOverlay("importOverlay"));
+  document.getElementById("importRestore").addEventListener("click", async () => {
+    const raw = document.getElementById("importBox").value.trim();
+    const errEl = document.getElementById("importError");
+    try{
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object" || !("entries" in parsed)){
+        throw new Error("Missing expected fields");
+      }
+      state = Object.assign({ unlockedMax:1, entries:{}, drafts:{}, seenIntro:true }, parsed);
+      viewingDay = state.unlockedMax;
+      await saveState();
+      hideOverlay("importOverlay");
+      renderAll();
+    }catch(e){
+      errEl.textContent = "That doesn\u2019t look like a valid backup \u2014 double check you pasted the whole thing.";
+    }
+  });
+  document.getElementById("confirmYes").addEventListener("click", async () => {
+    state = { unlockedMax:1, entries:{}, drafts:{}, seenIntro:true };
+    viewingDay = 1;
+    await saveState();
+    hideOverlay("confirmOverlay");
+    renderAll();
+  });
+
+  // ---------- Init ----------
+  (async function init(){
+    await loadState();
+    renderAll();
+    if (!state.seenIntro){
+      showOverlay("introOverlay");
+    }
+  })();
+
+})();
+</script>
+</body>
+</html>
